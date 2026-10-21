@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="zh-CN" data-immersive-translate-page-theme="light"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMTE2Mjc4MjM0NzE0Mjk3ODkyMyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzE5OGVjMDI1MzMxNjc4ODdfOTI2MDIyMDlfaW5kZXguaHRtbC11bmRlZmluZWQifSwiZXhwIjoxNzkyNTUzNzA1LCJpYXQiOjE3OTI1NTAxMDUsImFsZyI6IlJTMjU2In0.S-0IeraeeMJB1b992TybUGbS9MPyLW2ShoTmdZbsNs1etz17IevdAm2s9RqJaIfFxqumPcMO9yS0WCedCF6svhsBeKP5fL-dQqeWhb-1rxjrzA17H4Sh5u2uz0pMDF2693nMOBSRGe1ZSefc-GjmuO_UieZhta6AGkqNVF9usrpAvWit2WqS8WwBYoO-PF91Xb9tTlwVXXH4yJIdmMwiXExDpwTKRjoDxm7_6EgS8pW3r8kjBY1jX-_CUgHwiSwUT_zmcuZ0LHV9JdlY8CHei6IZW564QTAIp6XVlESOud00GlKwRNQPya3FYCflL1vrA6KbkUh38OzvNTpArTgbhw","c_198ec02533167887_92602209_index.html-undefined")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.j=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.i="";var l=0,t=null,r=null,q=[],F=new TextEncoder,G=new TextDecoder;
+c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*16|0;return(f===
+"x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;(g=t)==null||g.postMessage(a)}};
+Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>珠澳冬日手记</title>
+  <style>
+    :root { color-scheme: light; --ink:#1a1f24; --muted:#5c656d; --line:#e3e0d8; --paper:#f6f4ef; --card:#fff; --warn:#8a4b12; --ok:#1f6b45; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif; }
+    a { color: inherit; }
+    header { background: var(--ink); color: #f6f4ef; padding: 48px 20px 36px; }
+    header, main { width: min(920px, 100%); margin: 0 auto; }
+    header { width: 100%; }
+    .wrap { width: min(920px, calc(100% - 32px)); margin: 0 auto; }
+    .eyebrow { font: 12px/1 ui-monospace,monospace; letter-spacing: .18em; text-transform: uppercase; opacity: .7; }
+    h1 { font: 500 40px/1.15 "Songti SC","Noto Serif CJK SC",serif; margin: 12px 0; }
+    h2 { font: 500 28px/1.2 "Songti SC","Noto Serif CJK SC",serif; margin: 0; }
+    h3 { margin: 0; font-size: 18px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px; }
+    .stats span { display: block; font: 11px/1 ui-monospace,monospace; letter-spacing: .12em; opacity: .55; }
+    nav { position: sticky; top: 0; background: rgba(246,244,239,.94); border-bottom: 1px solid var(--line); z-index: 2; }
+    nav .wrap { display: flex; gap: 8px; overflow: auto; padding: 10px 0; }
+    nav a { text-decoration: none; white-space: nowrap; padding: 6px 10px; border-radius: 6px; }
+    nav a:hover { background: #fff; }
+    main { padding: 28px 0 64px; }
+    section { margin-top: 42px; }
+    .kicker { color: var(--muted); font: 12px/1 ui-monospace,monospace; letter-spacing: .08em; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .card, .day, .map-day { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+    .card { display: block; text-decoration: none; }
+    .card p, .blocks p { margin: 6px 0 0; color: var(--muted); }
+    .price { color: #1d4e89; font-family: ui-monospace,monospace; }
+    .badge { float: right; font-size: 12px; border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; }
+    .badge.locked { color: var(--ok); } .badge.pending { color: var(--warn); }
+    .day { margin-top: 10px; padding: 0; }
+    .day summary { cursor: pointer; display: flex; gap: 14px; padding: 14px 16px; list-style: none; }
+    .day summary::-webkit-details-marker { display: none; }
+    .date { font: 500 24px/1 "Songti SC",serif; min-width: 58px; }
+    summary small { display: block; color: var(--muted); font-size: 12px; }
+    .blocks { margin: 0; padding: 0 16px 16px 34px; }
+    .time, .transit { font: 12px/1.4 ui-monospace,monospace; }
+    .title { color: var(--ink); font-weight: 600; }
+    .transit { color: #1d4e89; }
+    .meals, .caution { margin: 0 16px 16px; }
+    .caution { background: #f8efe4; color: var(--warn); border-radius: 8px; padding: 8px 10px; }
+    .table-wrap { overflow: auto; margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    .map-day { margin-top: 12px; }
+    .map-day ol, .map-day ul { margin: 10px 0 0; padding: 0; list-style: none; }
+    .map-day a { display: block; text-decoration: none; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .map-day small { display: block; color: var(--muted); }
+    .nearby { margin-top: 8px; }
+    .todo { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .rules li { background: var(--ink); color: #f6f4ef; border-radius: 8px; padding: 10px 12px; list-style: none; }
+    .lead { color: var(--muted); }
+    footer { border-top: 1px solid var(--line); padding: 24px; text-align: center; color: var(--muted); font-size: 12px; }
+    footer a { margin: 0 8px; }
+    @media (max-width: 700px) { .stats, .grid, .rules { grid-template-columns: 1fr; } h1 { font-size: 32px; } }
+    @media print { nav { display: none; } .day { break-inside: avoid; } header { print-color-adjust: exact; } }
+
+    </style>
+<style data-id="immersive-translate-input-injected-css"></style></head>
+<body>
+  
+  <header><div class="wrap">
+    <p class="eyebrow">Hangzhou · Zhuhai · Macau · 2026</p>
+    <h1>珠澳冬日手记</h1>
+    <p>2026.12.03 — 12.11 · 9 天 8 夜<br>方案琴澳：团队「琴澳旅游」签注。5 日首次进澳，之后只经横琴多次。7 日另持香港一次签注，大桥当日往返，不进澳门。11 日机场出港。</p>
+    <p>往返机票 ¥1348，未超 ¥1500</p>
+    <div class="stats">
+      <p><span>旅客</span>赵晨宇 / CHENYU ZHAO</p>
+      <p><span>签注</span>琴澳多次 + 香港一次</p>
+      <p><span>珠海</span>香洲 6 晚</p>
+      <p><span>澳门</span>皇都 2 晚</p>
+    </div>
+  </div></header>
+  <nav><div class="wrap">
+    <a href="#days">日程</a><a href="#map">地图</a><a href="#transport">交通</a>
+    <a href="#bookings">预订</a><a href="#dining">餐厅</a><a href="#museums">博物馆</a>
+    <a href="#ports">口岸</a><a href="#services">便民</a><a href="#todos">待办</a>
+  </div></nav>
+  <main>
+    <section id="bookings">
+      <p class="kicker">Overview</p><h2>锁定一览</h2>
+      <div class="grid">
+        <article class="card">
+              <span class="badge locked">已定</span>
+              <p class="kicker">航班</p>
+              <h3>去程 SC2290</h3>
+              <p>12/3 周四 16:10 – 18:30</p>
+              <p>山航 杭州萧山 T3 → 珠海金湾 T1 · 波音 737 · 无餐</p>
+              <p class="price">¥639 已出票</p>
+              <p>订单 1128151208372966</p>
+              
+              <p>含税实付。特价舱。</p>
+            </article><article class="card">
+              <span class="badge locked">已定</span>
+              <p class="kicker">用车</p>
+              <h3>杭州送机 · 经济型</h3>
+              <p>12/3 周四 12:40 用车</p>
+              <p>东方郡西区 27 幢 → 萧山 T3</p>
+              <p class="price">已预约</p>
+              
+              
+              <p>当日 10:40 告知司机。到 T3 约 13:30–14:30，赶不上贵宾厅 13:00 午市。</p>
+            </article><article class="card">
+              <span class="badge locked">已定</span>
+              <p class="kicker">贵宾</p>
+              <h3>萧山 T3 嘉宾安检</h3>
+              <p>12/3 · 营业 06:30–22:00</p>
+              <p>浙里飞会员中心核销后走指定快速通道</p>
+              <p class="price">已出券</p>
+              <p>券号 46026001155812662</p>
+              
+              <p>航站楼 B 区（值机岛 H 区）13 号门正对面走到头「浙里飞会员中心」，验券后用嘉宾通道。柜台出示二维码。</p>
+            </article><article class="card">
+              <span class="badge locked">已定</span>
+              <p class="kicker">贵宾</p>
+              <h3>贵宾 6 号厅 VIP Lounge 6</h3>
+              <p>12/3 · 营业 06:30–22:00</p>
+              <p>安检后使用 · 近登机口 B23</p>
+              <p class="price">已出券</p>
+              <p>券号 4602601355111812</p>
+              
+              <p>过安检后先左转再步行 100 米，B23 对面。正餐 07:00–09:00 / 11:00–13:00 / 17:00–19:00。12:40 送机赶不上午市，17:00 晚饭档也来不及，厅里以零食饮品为主。</p>
+            </article><article class="card">
+              <span class="badge locked">已定</span>
+              <p class="kicker">航班</p>
+              <h3>回程 MF8720</h3>
+              <p>12/11 周五 18:20 – 20:45</p>
+              <p>厦航 澳门国际机场 → 杭州萧山 T4 · 有餐 · 23kg+8kg</p>
+              <p class="price">¥709 已支付</p>
+              <p>IT5Z0X260920N16X2679</p>
+              
+              <p>11 日机场离澳会使琴澳签注失效，回家不再进澳。</p>
+            </article><article class="card">
+              <span class="badge locked">已定</span>
+              <p class="kicker">住宿</p>
+              <h3>同华茶 · 香洲万象汇店</h3>
+              <p>12/3 入 — 12/9 14:00 前离 · 6 晚</p>
+              <p>臻品大床套房 · 双早（12/4–12/9）· 延迟退房至 14:00</p>
+              <p class="price">¥1388 已扣</p>
+              <p>确认号 26092150520697782</p>
+              <p><a href="tel:15916255359">15916255359</a></p>
+              <p>同华路 18 号。3 日晚到请提前电话。</p>
+            </article><article class="card">
+              <span class="badge locked">已定</span>
+              <p class="kicker">住宿</p>
+              <h3>澳门皇都酒店 Hotel Royal</h3>
+              <p>12/9 入 — 12/11 离 · 2 晚</p>
+              <p>Royal Superior · 备注吸烟大床 · 银联已付</p>
+              <p class="price">含税已付（约 ¥805）</p>
+              <p>5035036070488926628</p>
+              <p><a href="tel:+853 2855 2222">+853 2855 2222</a></p>
+              <p>得胜马路 2–4 号。不可退改。吸烟房到店才确认。</p>
+            </article>
+      </div>
+    </section>
+    <section id="days">
+      <p class="kicker">Itinerary</p><h2>逐日行程</h2>
+      <details class="day" open="">
+      <summary><span class="date">12/3</span><span><strong>周四 · 到达日</strong><small>香洲万象汇 · 12:40 东方郡送机，萧山嘉宾安检 + 贵宾厅。金湾傍晚落地，机场快线到天鹅酒店。</small></span></summary>
+      <ol class="blocks">
+        <li>
+              <p class="time">12:40 用车</p>
+              <p class="title">送机去萧山 T3</p>
+              <p>东方郡西区 27 幢，经济型。10:40 看司机信息。路上 50–80 分钟，预留堵车。</p>
+              <p class="transit">预约送机</p>
+            </li><li>
+              <p class="time">到 T3 后</p>
+              <p class="title">嘉宾安检</p>
+              <p>航站楼 B 区、值机岛 H 区，13 号门对面走到头「浙里飞会员中心」核销。券号 46026001155812662。</p>
+              
+            </li><li>
+              <p class="time">安检后 – 登机</p>
+              <p class="title">贵宾 6 号厅</p>
+              <p>左转步行约 100 米，B23 对面。券号 4602601355111812。这个点赶不上 11–13 午市和 17–19 晚饭，厅里零食饮品即可。</p>
+              
+            </li><li>
+              <p class="time">16:10–18:30</p>
+              <p class="title">SC2290 飞金湾</p>
+              <p>机上无餐。厅里没赶上正餐就带点垫饥。</p>
+              
+            </li><li>
+              <p class="time">18:30–21:00</p>
+              <p class="title">金湾 → 香洲</p>
+              <p>坐机场快线香洲线，不是城轨。方向是明珠站之后才到西藏大厦、天鹅酒店。万象汇在银桦路，天鹅酒店就在隔壁，在天鹅酒店下，步行到同华茶。不要在明珠下再打车。落地 18:30，这线大约到 22:44，一楼到达厅买票。</p>
+              <p class="transit">机场快线香洲线，天鹅酒店下</p>
+            </li><li>
+              <p class="time">21:00 后</p>
+              <p class="title">入住 + 楼下晚饭</p>
+              <p>万象汇餐饮层或超市。把 4 日身份证、AIE 电子证放进包。</p>
+              
+            </li>
+      </ol>
+      <p class="meals"><strong>吃：</strong>贵宾厅零食（赶不上正餐档） · 香洲万象汇晚饭</p>
+      
+    </details><details class="day" open="">
+      <summary><span class="date">12/4</span><span><strong>周五 · AIE 珠海 + 博物馆 + 景山邮局</strong><small>香洲万象汇 · 城轨十字门到会展。下午珠海博物馆，傍晚景山主题邮局盖章。</small></span></summary>
+      <ol class="blocks">
+        <li>
+              <p class="time">08:20 出门</p>
+              <p class="title">城轨去十字门（会展）</p>
+              <p>6 / 16 / 55 路梅华到明珠，或 2 路到城轨珠海站。珠机城际一两站到十字门，出站步行约 6 分钟到国际会展中心。12306。备选仍是 K10。</p>
+              <p class="transit">公交 → 明珠/珠海站 → 珠机城际十字门</p>
+            </li><li>
+              <p class="time">09:40–14:00</p>
+              <p class="title">AIE 珠海馆（大半天）</p>
+              <p>贸易对接，四区择要。午饭在馆内或湾仔。</p>
+              
+            </li><li>
+              <p class="time">14:30–16:30</p>
+              <p class="title">珠海博物馆</p>
+              <p>海虹路 88 号，国家二级馆，面朝情侣路。常设地方史、专题展。周二至周日 9:00–17:00（16:30 停入），免费，官网分时段预约。隔壁可顺看规划展览馆。</p>
+              <p class="transit">十字门公交北上情侣路，或城轨回珠海站再转公交</p>
+            </li><li>
+              <p class="time">16:45–18:30</p>
+              <p class="title">景山盖章，吉大邮筒投递</p>
+              <p>9 / 99 路到海滨公园、城市阳台，索道上山盖纪念戳。下山走到吉大邮政所（景山路 57 号）门口邮筒投进去，窗口 17:00 关了也不用管。明信片要先贴好国内邮资，邮筒不卖邮票：早上在香洲窗口买，或 17:00 前在吉大买。地址写到门牌号。烟不走这里。</p>
+              <p class="transit">9 / 99 路 → 索道 → 景山路邮筒</p>
+            </li>
+      </ol>
+      <p class="meals"><strong>吃：</strong>展馆或湾仔午饭 · 万象汇晚饭</p>
+      <p class="caution">珠海博物馆须提前在 zhmuseum.org.cn 预约。景山邮局不办 EMS，烟改 8 日寄。</p>
+    </details><details class="day" open="">
+      <summary><span class="date">12/5</span><span><strong>周六 · AIE 澳门半天（首次进澳）</strong><small>香洲万象汇 · 城轨横琴站进澳。威尼斯人逛半天，轻轨回莲花，必须横琴城轨回香洲。</small></span></summary>
+      <ol class="blocks">
+        <li>
+              <p class="time">07:50 出门</p>
+              <p class="title">城轨去横琴口岸</p>
+              <p>6 / 16 / 55 到明珠，或 2 路到珠海站。珠机城际到横琴站（约 20 分钟），出站走口岸。卡式通行证 + 琴澳旅游签注。身份证进站。备选 K10。</p>
+              <p class="transit">公交 → 明珠/珠海站 → 珠机城际横琴站</p>
+            </li><li>
+              <p class="time">10:00–13:30</p>
+              <p class="title">AIE 澳门馆（半天）</p>
+              <p>出关后轻轨莲花口岸站 → 路氹西站，步行约 5 分钟到金光会展。午饭在威尼斯人。</p>
+              <p class="transit">澳门轻轨氹仔线</p>
+            </li><li>
+              <p class="time">14:00–16:00</p>
+              <p class="title">路氹补线，不排远馆</p>
+              <p>金沙广场外观或轻轨一站官也街。大炮台、海事馆放到 10 日，今天要卡横琴回路。</p>
+              
+            </li><li>
+              <p class="time">16:30 前动身</p>
+              <p class="title">轻轨回莲花口岸 → 横琴城轨回香洲</p>
+              <p>回内地只能横琴。青茂/拱北回路废签。过关后横琴站上车，明珠或珠海站下，公交回万象汇。</p>
+              <p class="transit">轻轨莲花口岸 → 横琴过关 → 城轨回明珠</p>
+            </li>
+      </ol>
+      <p class="meals"><strong>吃：</strong>威尼斯人午饭 · 官也街蛋挞可选 · 香洲晚饭</p>
+      <p class="caution">签注纸可以是 3 个月一次或 1 年一次，那只是首次入境的窗口。真正停留从 12/5 进澳门起算 7 天，第 7 天是 12/11。入境纸条上的离境日以澳门盖章为准，不要误机。</p>
+    </details><details class="day" open="">
+      <summary><span class="date">12/6</span><span><strong>周日 · 中山一日</strong><small>香洲万象汇 · 城轨 + 公交：翠亨故居纪念馆，下午中山市博物馆和孙文西路。傍晚回珠海。</small></span></summary>
+      <ol class="blocks">
+        <li>
+              <p class="time">08:00–08:50</p>
+              <p class="title">公交 → 明珠 → 南朗</p>
+              <p>6 / 16 / 55 路到明珠（比珠海站近）。广珠城际到南朗约 16 分钟，二等约 ¥15。12306。周日班次密。</p>
+              <p class="transit">公交 → 明珠站 → 广珠城际南朗</p>
+            </li><li>
+              <p class="time">09:30–12:00</p>
+              <p class="title">孙中山故居纪念馆</p>
+              <p>国家一级博物馆。故居、纪念展示区择要。9:00–17:30。南朗站转 K26 / K28 / 218 到「孙中山故居」站。</p>
+              <p class="transit">城轨出站公交</p>
+            </li><li>
+              <p class="time">12:30–14:00</p>
+              <p class="title">石岐午饭</p>
+              <p>城轨中山站或公交进石岐。孙文西路、咀香园。</p>
+              
+            </li><li>
+              <p class="time">14:00–16:00</p>
+              <p class="title">中山市博物馆</p>
+              <p>拱辰路，与孙中山纪念堂同片。地方史权威馆。周二至周日 9:00–17:00，周一闭。免费。再走孙文西路骑楼。</p>
+              
+            </li><li>
+              <p class="time">17:00 前返程</p>
+              <p class="title">城轨回香洲</p>
+              <p>当晚住同华茶。明珠下，6 / 16 / 55 回万象汇。</p>
+              <p class="transit">城轨中山 → 明珠 → 公交</p>
+            </li>
+      </ol>
+      <p class="meals"><strong>吃：</strong>石岐 / 孙文西路午饭 · 杏仁饼手信 · 香洲晚饭</p>
+      <p class="caution">不排江门、东澳。城轨末班留余量。</p>
+    </details><details class="day" open="">
+      <summary><span class="date">12/7</span><span><strong>周一 · 香港补签名 + 情侣路傍晚</strong><small>香洲万象汇 · 上午赶东涌中银，补完即回。15:30 前回香洲就走渔女、爱情邮局、日月贝；回晚了只看日月贝。景山不放这天：周一索道 18:00 停售。</small></span></summary>
+      <ol class="blocks">
+        <li>
+              <p class="time">07:30 出门</p>
+              <p class="title">网约车到大桥珠海口岸</p>
+              <p>这天要速度，不坐公交。金巴可以口岸现场买；想少排队再在「金巴」微信提前买。通行证开通自助通关。香港签注是另办的个人旅游一次，不走澳门。</p>
+              <p class="transit">网约车 → 港珠澳大桥珠海口岸</p>
+            </li><li>
+              <p class="time">约 10:30–13:00</p>
+              <p class="title">东涌中银补签名</p>
+              <p>金巴到香港口岸。口岸没有港铁，东涌线不到这里，只能 B6 或的士去东涌站，中银就在站边。柜台只补签名，不进城，补完即回。回程在香港口岸拍八达通进闸，白天约 HKD 65；来回 B6 约 HKD 9.8×2。卡里约 90，够这三笔，剩下约 5 块，香港吃饭别刷这张卡。去程珠海上车是人民币，现场另付。</p>
+              <p class="transit">金巴 + B6</p>
+            </li><li>
+              <p class="time">目标 15:30 前</p>
+              <p class="title">金巴回香洲</p>
+              <p>顺利大约 14:30 到，正常 15:30–16:30。口岸排队可能到傍晚。</p>
+              <p class="transit">金巴原路回珠海口岸，网约车回万象汇</p>
+            </li><li>
+              <p class="time">回到后 – 日落</p>
+              <p class="title">渔女、爱情邮局、日月贝</p>
+              <p>15:30 前到：9 / 99 路短停渔女，爱情邮局寄一张盖戳明信片，再到日月贝看外观和日落。16:30 后才到：邮局多半关门，直接日月贝。12 月日落大约 17:45。不进歌剧院。</p>
+              <p class="transit">9 路 / 99 路</p>
+            </li>
+      </ol>
+      <p class="meals"><strong>吃：</strong>香港口岸或东涌简餐 · 万象汇晚饭</p>
+      <p class="caution">邮局赶不上就靠 4 日景山。周一博物馆闭，景山索道也只开到 18:00。烟 8 日寄，别拖去澳门。</p>
+    </details><details class="day" open="">
+      <summary><span class="date">12/8</span><span><strong>周二 · 香洲空档 · 寄烟</strong><small>香洲万象汇 · 航展没有 8 日单日证，这一天留在香洲。早上 EMS，下午北山。晚上收箱。</small></span></summary>
+      <ol class="blocks">
+        <li>
+              <p class="time">上午</p>
+              <p class="title">EMS 寄烟</p>
+              <p>万象汇附近邮政。5 日那条：1 条自用、实名、开箱验视，品名写卷烟。不要京东、顺丰。11183。景山邮局和吉大邮筒都不能寄烟。</p>
+              <p class="transit">步行到附近邮政窗口</p>
+            </li><li>
+              <p class="time">下午</p>
+              <p class="title">北山</p>
+              <p>原来 4 日排不下的杨氏大宗祠、猪笼入水。公交去南屏，傍晚回万象汇。不进澳门。</p>
+              <p class="transit">公交往返南屏北山</p>
+            </li><li>
+              <p class="time">晚上</p>
+              <p class="title">收箱</p>
+              <p>明天箱子不回香洲取。早上退房后先坐城轨到横琴口岸，存进口岸旁的行李点，再原线去机场。微信搜「寄存鸭」或「途简单」看横琴口岸点，行李箱大约 10 元一天。出发前一晚确认能取到 19:30。</p>
+              <p class="transit">先查小程序</p>
+            </li>
+      </ol>
+      <p class="meals"><strong>吃：</strong>万象汇午饭 · 万象汇晚饭</p>
+      <p class="caution">不要为了赶 8 日去买 2000 元多次证。8 日没有 1000 元单日票。</p>
+    </details><details class="day" open="">
+      <summary><span class="date">12/9</span><span><strong>周三 · 航展，晚上进澳门</strong><small>皇都酒店 · 买 9 日单次专业观众证，1000 元。箱子早上存横琴口岸，看完城轨回横琴取箱再过关。不回香洲。</small></span></summary>
+      <ol class="blocks">
+        <li>
+              <p class="time">07:00 出门</p>
+              <p class="title">横琴存箱，再去航展</p>
+              <p>退房带箱。城轨到横琴站，箱子存口岸入口旁的寄存点，人不过关。然后同一条珠机城际到珠海机场站，约 20–25 分钟，再转航展接驳。只带随身包进馆。</p>
+              <p class="transit">城轨横琴存箱 → 珠海机场站</p>
+            </li><li>
+              <p class="time">09:00–17:00</p>
+              <p class="title">9 日专业观众证</p>
+              <p>1000 元。仅 12 月 9 日 9:00–17:00，单日单次进出，出来就不能再进。身份证 + 证件。室内上午，飞行多在下午。自带零食。这张证不能拿去 8 日进莲洲。莲洲和主场馆隔很远，9 日也别指望同一张单次证两头都进。</p>
+              <p class="transit">馆内走</p>
+            </li><li>
+              <p class="time">17:00 后</p>
+              <p class="title">机场站回横琴取箱</p>
+              <p>珠海机场站城轨到横琴站，约 20–25 分钟，不用回香洲。口岸寄存点取箱再过关。大箱出关后的士去皇都。寄存点若 21:30 关门，19:30 前要取到。</p>
+              <p class="transit">珠机城际机场站 → 横琴站</p>
+            </li><li>
+              <p class="time">约 20:00</p>
+              <p class="title">入住皇都</p>
+              <p>得胜马路。问吸烟房，电话 +853 2855 2222。晚饭红树林或酒店附近。累了就睡，历史城区改明天。</p>
+              
+            </li>
+      </ol>
+      <p class="meals"><strong>吃：</strong>自带零食 · 馆内简餐 · 皇都附近晚饭</p>
+      <p class="caution">证是单次，上午别先出馆。不要把箱子存回香洲或珠海站，那是回头路。金湾机场 T1 二楼也有官方寄存，但航展日再抱箱进航站楼更绕，只作横琴点关门的备选。</p>
+    </details><details class="day" open="">
+      <summary><span class="date">12/10</span><span><strong>周四 · 两馆 + 赌场夜</strong><small>皇都酒店 · 早上若起得来，先补大炮台澳门博物馆，再去邮票馆。海事馆下午。晚上赌场。</small></span></summary>
+      <ol class="blocks">
+        <li>
+              <p class="time">09:15–11:30</p>
+              <p class="title">通讯博物馆（邮票）</p>
+              <p>邮电局辖下。马交石炮台马路 7 号。一楼邮政集邮（澳门第一枚邮票、1910 邮筒），二楼电讯。9:00–17:30，免费。巴士 2 / 18 / 18B。</p>
+              <p class="transit">巴士 18 路一带</p>
+            </li><li>
+              <p class="time">12:00–13:00</p>
+              <p class="title">午饭</p>
+              <p>疯堂斜巷或回皇都一带。</p>
+              
+            </li><li>
+              <p class="time">14:00–16:00</p>
+              <p class="title">海事博物馆</p>
+              <p>妈阁庙前地。官方馆，免费。10:00–18:00，周二闭。巴士 1 / 2 / 5 / 10 / 18。顺路妈阁庙。</p>
+              <p class="transit">巴士到妈阁</p>
+            </li><li>
+              <p class="time">16:30–18:00</p>
+              <p class="title">手信 + 确认登机</p>
+              <p>议事亭邮政局寄明信片。厦航值机。9 日晚上刚到，历史城区有空再走，不硬排。</p>
+              
+            </li><li>
+              <p class="time">19:00 后</p>
+              <p class="title">赌场夜（预留）</p>
+              <p>住半岛，去永利澳门或新葡京即可，不必再去威尼斯人。不赌也行：大堂、免费表演、天桥外观。带通行证，注意衣着。巴士或的士，不要拖到太晚，明天赶飞机。</p>
+              <p class="transit">巴士到新口岸 / 葡京；晚班可的士回皇都</p>
+            </li>
+      </ol>
+      <p class="meals"><strong>吃：</strong>疯堂午饭 · 赌场园区内或葡京一带晚饭</p>
+      
+    </details><details class="day" open="">
+      <summary><span class="date">12/11</span><span><strong>周五 · 返杭</strong><small>— · 14:30 前离开皇都，16:00 到机场。</small></span></summary>
+      <ol class="blocks">
+        <li>
+              <p class="time">11:00</p>
+              <p class="title">退房</p>
+              <p>行李可存前台。不要去路氹。</p>
+              
+            </li><li>
+              <p class="time">14:30 前离开</p>
+              <p class="title">去 MFM</p>
+              <p>优先机场巴士（酒店问前台最近 AP1 等站点）。大箱多或时间紧再的士，15–25 分钟。</p>
+              <p class="transit">机场巴士优先；行李多的士</p>
+            </li><li>
+              <p class="time">16:00</p>
+              <p class="title">到达机场</p>
+              <p>预留 2 小时值机 + 出境。</p>
+              
+            </li><li>
+              <p class="time">18:20 → 20:45</p>
+              <p class="title">MF8720 飞杭</p>
+              <p>萧山 T4。</p>
+              
+            </li>
+      </ol>
+      
+      
+    </details>
+    </section>
+    <section id="map">
+      <p class="kicker">Map</p><h2>每天的点</h2>
+      <p class="lead">顺序号是当天要去的地方。邮局、吃饭、银行列在当天下面，不在行进路线上。点名字打开地图，坐标是大概位置。</p>
+      <section class="map-day"><h3>12/3 送机 · 落地香洲</h3><ol><li><a href="https://www.openstreetmap.org/?mlat=30.186&amp;mlon=120.258#map=16/30.186/120.258"><span>1. 东方郡西区</span><small>行程 · 12:40 网约送机。楼栋以导航为准。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=30.2369&amp;mlon=120.4291#map=16/30.2369/120.4291"><span>2. 萧山 T3</span><small>行程 · 嘉宾安检 + 贵宾 6 号厅，16:10 起飞。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.0084&amp;mlon=113.3747#map=16/22.0084/113.3747"><span>3. 珠海金湾机场</span><small>行程 · 18:30 落地。机场大巴香洲线。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.2817&amp;mlon=113.5534#map=16/22.2817/113.5534"><span>4. 香洲万象汇 / 同华茶</span><small>行程 · 入住。晚饭在楼下。</small></a></li></ol><ul class="nearby"><li><a href="https://www.openstreetmap.org/?mlat=22.2822&amp;mlon=113.554#map=16/22.2822/113.554"><span>万象汇餐饮层</span><small>吃饭 · 到店晚饭。不用订。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.2812&amp;mlon=113.5528#map=16/22.2812/113.5528"><span>万象汇 ATM</span><small>银行 · 商场里取现。到店再确认机具。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.278&amp;mlon=113.56#map=16/22.278/113.56"><span>香洲邮政</span><small>邮局 · 今晚不寄。9 日早上再导航「中国邮政」。</small></a></li></ul></section><section class="map-day"><h3>12/4 会展 · 博物馆</h3><ol><li><a href="https://www.openstreetmap.org/?mlat=22.2817&amp;mlon=113.5534#map=16/22.2817/113.5534"><span>1. 香洲万象汇</span><small>行程 · 早上出门。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.2715&amp;mlon=113.5105#map=16/22.2715/113.5105"><span>2. 城轨明珠站</span><small>行程 · 6 / 16 / 55 路。转珠机城际。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1774&amp;mlon=113.5181#map=16/22.1774/113.5181"><span>3. 国际会展中心</span><small>行程 · 十字门站步行约 6 分钟。AIE 大半天。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.296&amp;mlon=113.5717#map=16/22.296/113.5717"><span>4. 珠海博物馆</span><small>行程 · 海虹路。须预约。</small></a></li></ol><ul class="nearby"><li><a href="https://www.openstreetmap.org/?mlat=22.2528&amp;mlon=113.5786#map=16/22.2528/113.5786"><span>景山主题邮局</span><small>邮局 · 索道山顶。只盖章，不寄件。9 / 99 到海滨公园再上山。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1768&amp;mlon=113.5174#map=16/22.1768/113.5174"><span>会展餐饮</span><small>吃饭 · 午饭在馆内或湾仔，不用订。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1778&amp;mlon=113.5188#map=16/22.1778/113.5188"><span>会展 ATM</span><small>银行 · 馆内或湾仔商场。现场找。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.2935&amp;mlon=113.568#map=16/22.2935/113.568"><span>香湾邮政</span><small>邮局 · 博物馆附近。寄件仍优先 9 日万象汇边上的窗口。</small></a></li></ul></section><section class="map-day"><h3>12/5 横琴 · AIE 澳门</h3><ol><li><a href="https://www.openstreetmap.org/?mlat=22.2817&amp;mlon=113.5534#map=16/22.2817/113.5534"><span>1. 香洲万象汇</span><small>行程 · 07:50 出门。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1406&amp;mlon=113.543#map=16/22.1406/113.543"><span>2. 横琴口岸</span><small>行程 · 城轨横琴站出站即口岸。首次进澳。回程必须原路。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1467&amp;mlon=113.5602#map=16/22.1467/113.5602"><span>3. 威尼斯人金光会展</span><small>行程 · 轻轨路氹西。AIE 半天。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1536&amp;mlon=113.557#map=16/22.1536/113.557"><span>4. 官也街</span><small>行程 · 可选。蛋挞。不排远馆。</small></a></li></ol><ul class="nearby"><li><a href="https://www.openstreetmap.org/?mlat=22.1474&amp;mlon=113.5612#map=16/22.1474/113.5612"><span>威尼斯人餐饮</span><small>吃饭 · 午饭就地。不用订。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1462&amp;mlon=113.5594#map=16/22.1462/113.5594"><span>威尼斯人 ATM</span><small>银行 · 赌场商场里有。澳门找澳门通或现金巴士。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1492&amp;mlon=113.5584#map=16/22.1492/113.5584"><span>路氹邮政</span><small>邮局 · 今天不寄信。明信片留到 10 日议事亭。</small></a></li></ul></section><section class="map-day"><h3>12/6 中山</h3><ol><li><a href="https://www.openstreetmap.org/?mlat=22.2715&amp;mlon=113.5105#map=16/22.2715/113.5105"><span>1. 城轨明珠站</span><small>行程 · 从万象汇公交过来，城际去南朗。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.4883&amp;mlon=113.5306#map=16/22.4883/113.5306"><span>2. 城轨南朗站</span><small>行程 · 转 K26 / K28 / 218。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.4475&amp;mlon=113.5228#map=16/22.4475/113.5228"><span>3. 孙中山故居纪念馆</span><small>行程 · 免预约。上午。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.5249&amp;mlon=113.3658#map=16/22.5249/113.3658"><span>4. 孙文西路</span><small>行程 · 石岐午饭、杏仁饼。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.521&amp;mlon=113.375#map=16/22.521/113.375"><span>5. 中山市博物馆</span><small>行程 · 与纪念堂、步行街同片。点位大致，进馆再导航。个人不用提前约。</small></a></li></ol><ul class="nearby"><li><a href="https://www.openstreetmap.org/?mlat=22.5242&amp;mlon=113.3666#map=16/22.5242/113.3666"><span>咀香园 / 孙文西路</span><small>吃饭 · 午饭。不用订。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.5254&amp;mlon=113.3648#map=16/22.5254/113.3648"><span>孙文西路银行</span><small>银行 · 步行街两端有网点。石岐取现方便。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.5225&amp;mlon=113.371#map=16/22.5225/113.371"><span>石岐邮政</span><small>邮局 · 需要再导航。手信不必从这里寄。</small></a></li></ul></section><section class="map-day"><h3>12/7 东涌签名 · 情侣路</h3><ol><li><a href="https://www.openstreetmap.org/?mlat=22.2817&amp;mlon=113.5534#map=16/22.2817/113.5534"><span>1. 香洲万象汇</span><small>行程 · 07:30 网约车，不坐公交。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.2155&amp;mlon=113.5889#map=16/22.2155/113.5889"><span>2. 大桥珠海口岸</span><small>行程 · 香港一次签注。金巴。不进澳门。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.3179&amp;mlon=113.9541#map=16/22.3179/113.9541"><span>3. 大桥香港口岸</span><small>行程 · 入境后转 B6。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.2893&amp;mlon=113.9415#map=16/22.2893/113.9415"><span>4. 东涌站中银</span><small>行程 · 补签名。补完即原路回，不进城。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.265&amp;mlon=113.583#map=16/22.265/113.583"><span>5. 珠海渔女</span><small>行程 · 回香洲后。15:30 前才走这三段。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.2601&amp;mlon=113.587#map=16/22.2601/113.587"><span>6. 爱情邮局</span><small>行程 · 盖戳寄明信片。回晚了多半关门。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.2834&amp;mlon=113.5871#map=16/22.2834/113.5871"><span>7. 日月贝</span><small>行程 · 只看外观和日落。不进歌剧院。在渔女北边。</small></a></li></ol><ul class="nearby"><li><a href="https://www.openstreetmap.org/?mlat=22.2886&amp;mlon=113.9418#map=16/22.2886/113.9418"><span>东涌简餐</span><small>吃饭 · 东荟城或站里解决午饭。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.2896&amp;mlon=113.9422#map=16/22.2896/113.9422"><span>东涌站 ATM / 中银</span><small>银行 · 签名的柜台。站内另有提款机。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.288&amp;mlon=113.9406#map=16/22.288/113.9406"><span>东涌邮政</span><small>邮局 · 今天不在香港寄。珠海盖戳用爱情邮局。</small></a></li></ul></section><section class="map-day"><h3>12/8 寄烟 · 北山</h3><ol><li><a href="https://www.openstreetmap.org/?mlat=22.2817&amp;mlon=113.5534#map=16/22.2817/113.5534"><span>1. 香洲万象汇</span><small>行程 · 人留在内地。晚上收箱。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.216&amp;mlon=113.515#map=16/22.216/113.515"><span>2. 北山</span><small>行程 · 杨氏大宗祠。下午去，傍晚回。</small></a></li></ol><ul class="nearby"><li><a href="https://www.openstreetmap.org/?mlat=22.278&amp;mlon=113.56#map=16/22.278/113.56"><span>香洲邮政 EMS</span><small>邮局 · 上午寄 5 日那条烟。窗口以当天导航为准。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.2812&amp;mlon=113.553#map=16/22.2812/113.553"><span>万象汇</span><small>吃饭 · 午饭晚饭都在楼下。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.282&amp;mlon=113.554#map=16/22.282/113.554"><span>万象汇 ATM</span><small>银行 · 商场里取。航展现场 ATM 少。</small></a></li></ul></section><section class="map-day"><h3>12/9 航展 · 晚进澳门</h3><ol><li><a href="https://www.openstreetmap.org/?mlat=22.0209&amp;mlon=113.3825#map=16/22.0209/113.3825"><span>1. 航展中心</span><small>行程 · 9:00–17:00。单次证，别中途出来。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.0153&amp;mlon=113.3726#map=16/22.0153/113.3726"><span>2. 珠海机场站</span><small>行程 · 珠机城际。只带随身包。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1406&amp;mlon=113.543#map=16/22.1406/113.543"><span>3. 横琴口岸寄存</span><small>行程 · 早上存箱，不过关。晚上城轨回来取。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.2817&amp;mlon=113.5534#map=16/22.2817/113.5534"><span>4. 同华茶退房</span><small>行程 · 一早退房。箱子不放回这里。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1962&amp;mlon=113.5473#map=16/22.1962/113.5473"><span>5. 皇都酒店</span><small>行程 · 大约 20:00 到。问吸烟房。</small></a></li></ol><ul class="nearby"><li><a href="https://www.openstreetmap.org/?mlat=22.1966&amp;mlon=113.5466#map=16/22.1966/113.5466"><span>红树林</span><small>吃饭 · 皇都旁边。到了再吃。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1954&amp;mlon=113.5455#map=16/22.1954/113.5455"><span>新马路 ATM</span><small>银行 · 到了再取澳门元。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1935&amp;mlon=113.5404#map=16/22.1935/113.5404"><span>今晚不寄</span><small>邮局 · 明信片改 10 日议事亭。</small></a></li></ul></section><section class="map-day"><h3>12/10 两馆 · 赌场夜</h3><ol><li><a href="https://www.openstreetmap.org/?mlat=22.2033&amp;mlon=113.5549#map=16/22.2033/113.5549"><span>1. 通讯博物馆</span><small>行程 · 上午。邮票。免费。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1978&amp;mlon=113.5478#map=16/22.1978/113.5478"><span>2. 疯堂斜巷</span><small>行程 · 午饭。望德堂一带。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1859&amp;mlon=113.5306#map=16/22.1859/113.5306"><span>3. 海事博物馆</span><small>行程 · 下午。妈阁。周二才闭，今天开。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1935&amp;mlon=113.5404#map=16/22.1935/113.5404"><span>4. 议事亭邮政局</span><small>行程 · 寄明信片。顺路。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1883&amp;mlon=113.546#map=16/22.1883/113.546"><span>5. 永利 / 新葡京</span><small>行程 · 晚上预留。半岛，不回路氹。</small></a></li></ol><ul class="nearby"><li><a href="https://www.openstreetmap.org/?mlat=22.1909&amp;mlon=113.5434#map=16/22.1909/113.5434"><span>永利 / 葡京餐饮</span><small>吃饭 · 晚饭就地。新葡京在永利旁边。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1888&amp;mlon=113.5466#map=16/22.1888/113.5466"><span>永利 ATM</span><small>银行 · 赌场内。只取要用的现金。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1939&amp;mlon=113.5396#map=16/22.1939/113.5396"><span>邮政总局门口</span><small>邮局 · 和议事亭邮政是同一处，白天办完即可。</small></a></li></ul></section><section class="map-day"><h3>12/11 返杭</h3><ol><li><a href="https://www.openstreetmap.org/?mlat=22.1962&amp;mlon=113.5473#map=16/22.1962/113.5473"><span>1. 皇都酒店</span><small>行程 · 11:00 可退。14:30 前离开。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1499&amp;mlon=113.5894#map=16/22.1499/113.5894"><span>2. 澳门国际机场</span><small>行程 · 16:00 到。机场巴士优先。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=30.2325&amp;mlon=120.447#map=16/30.2325/120.447"><span>3. 萧山 T4</span><small>行程 · 20:45 落地。航站楼以当天指示为准。</small></a></li></ol><ul class="nearby"><li><a href="https://www.openstreetmap.org/?mlat=22.1504&amp;mlon=113.5886#map=16/22.1504/113.5886"><span>澳门机场餐饮</span><small>吃饭 · 机上有餐。安检前垫一口即可。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1494&amp;mlon=113.59#map=16/22.1494/113.59"><span>机场 ATM</span><small>银行 · 离境前用完澳门元。回杭不必再换。</small></a></li><li><a href="https://www.openstreetmap.org/?mlat=22.1508&amp;mlon=113.5878#map=16/22.1508/113.5878"><span>不寄件</span><small>邮局 · 今天没有邮局安排。</small></a></li></ul></section>
+    </section>
+    <section id="transport">
+      <p class="kicker">Transit</p><h2>交通对照</h2>
+      <div class="table-wrap"><table><thead><tr><th>路段</th><th>方式</th><th>耗时</th><th>费用</th><th>备注</th></tr></thead><tbody><tr><td>东方郡西区 27 幢 → 萧山 T3</td><td>预约送机 · 经济型 12:40</td><td>约 50–80 分钟</td><td>已预约</td><td>10:40 告知司机。到场后嘉宾安检 + 贵宾厅</td></tr><tr><td>金湾 → 香洲万象汇</td><td>机场快线香洲线</td><td>约 60–80 分钟</td><td>经济大巴约 ¥45</td><td>在天鹅酒店下，步行到万象汇。不要在明珠下。末班大约 22:44</td></tr><tr><td>万象汇 → 珠海国际会展中心</td><td>公交到明珠/珠海站 + 珠机城际十字门</td><td>约 35–50 分钟</td><td>公交 ¥1 + 城轨几元</td><td>4 日。出站步行约 6 分钟。备选 K10</td></tr><tr><td>博物馆 → 景山主题邮局</td><td>9 / 99 路 + 景山索道</td><td>公交约 25–35 分钟，索道约 10 分钟</td><td>公交 ¥1 + 往返索道约 ¥65</td><td>4 日傍晚。只盖章。周五 19:30 停售</td></tr><tr><td>香洲 → 横琴口岸 → 威尼斯人</td><td>城轨横琴站 + 轻轨莲花口岸→路氹西</td><td>城轨约 20 分钟，过关另计</td><td>城轨约 ¥10 内 + 轻轨</td><td>5 日必须原路横琴城轨回。备选 K10</td></tr><tr><td>香洲 → 中山翠亨 / 石岐</td><td>公交到明珠 + 广珠城际南朗/中山 + K26/K28</td><td>明珠→南朗约 16 分钟</td><td>二等约 ¥15–30</td><td>6 日往返。12306</td></tr><tr><td>万象汇 → 大桥珠海口岸 → 东涌中银</td><td>网约车 + 金巴 + B6</td><td>单程顺利约 2–2.5 小时</td><td>网约车另计；金巴白天 ¥58</td><td>7 日补签名。不进澳门，原路回。金巴可现场买</td></tr><tr><td>万象汇 → 渔女 / 日月贝</td><td>9 路 / 99 路</td><td>约 35–45 分钟</td><td>¥1</td><td>7 日傍晚。15:30 前回到才含爱情邮局</td></tr><tr><td>香洲 → 金湾航展中心</td><td>珠机城际珠海机场站 + 航展接驳</td><td>城轨约 40–55 分钟 + 接驳</td><td>城轨票价以 12306 为准</td><td>9 日。大箱不带去。备选香洲长途站专线</td></tr><tr><td>航展 → 横琴取箱 → 皇都</td><td>珠机城际机场站直达横琴站</td><td>城轨约 20–25 分钟</td><td>城轨 + 寄存约 ¥10</td><td>9 日。早上就存在横琴口岸，不回香洲</td></tr><tr><td>皇都 → 大炮台 / 通讯馆 / 妈阁</td><td>澳门巴士 7/8/17/18/10 等</td><td>15–30 分钟</td><td>一票制，澳门通或现金</td><td>10 日。9 日晚上只入住</td></tr><tr><td>皇都 → 澳门机场</td><td>机场巴士 AP1 等</td><td>视站点 25–40 分钟</td><td>巴士票价以现场为准</td><td>11 日。大箱多再的士</td></tr><tr><td>澳门 → 杭州萧山 T4</td><td>MF8720 直飞</td><td>2 小时 25 分</td><td>已含在 ¥709</td><td>12/11 18:20–20:45</td></tr></tbody></table></div>
+    </section>
+    <section id="dining">
+      <p class="kicker">Dining</p><h2>吃饭</h2>
+      <p class="lead">不强制预约。珠海段以万象汇和北山兜底；澳门段以皇都步行圈为主。</p>
+      <div class="grid"><a class="card" href="https://maps.google.com/?q=珠海香洲万象汇"><p class="kicker">珠海 · 住店楼下</p><h3>香洲万象汇餐饮层</h3><p>3、4、5、6、7 日晚饭兜底。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=澳门威尼斯人"><p class="kicker">澳门 · 5 日午饭</p><h3>威尼斯人园区餐饮</h3><p>AIE 澳门馆就地解决。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=中山孙文西路"><p class="kicker">中山 · 6 日</p><h3>孙文西路 / 咀香园</h3><p>石岐骑楼午饭、杏仁饼手信。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=东涌站"><p class="kicker">7 日</p><h3>东涌简餐 / 万象汇晚饭</h3><p>午饭在香港口岸或东涌解决。情侣路不专门吃饭，晚饭回万象汇。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=澳门红树林餐厅 得胜马路"><p class="kicker">澳门 · 皇都旁边</p><h3>红树林餐厅</h3><p>猪扒包、鲜牛奶。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=澳门疯堂斜巷"><p class="kicker">澳门 · 10 日午饭</p><h3>疯堂斜巷咖啡馆</h3><p>望德堂一带，文创+简餐。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=澳门永利"><p class="kicker">澳门 · 10 日晚饭</p><h3>永利澳门 / 新葡京一带</h3><p>赌场夜就地吃。半岛，不必回路氹。</p><span class="link">地图 / 官网</span></a></div>
+    </section>
+    <section id="museums">
+      <p class="kicker">Museums</p><h2>博物馆</h2>
+      <div class="grid"><a class="card" href="https://www.zhmuseum.org.cn/"><p class="kicker">4 日下午 · 地方史</p><h3>珠海博物馆</h3><p>国家二级馆。海虹路 88 号。周二至周日 9:00–17:00，周一闭。免费，官网分时段预约。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=珠海景山主题邮局"><p class="kicker">4 日傍晚 · 盖戳</p><h3>景山主题邮局</h3><p>景山公园索道山顶，吉大海滨北路。只盖章、文创，不寄递。周五索道至 19:30 停售，往返约 ¥65。公众号「珠海景山三特索道」。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://www.sunyat-sen.org/"><p class="kicker">6 日上午 · 人物史</p><h3>孙中山故居纪念馆</h3><p>国家一级博物馆。翠亨，9:00–17:30。城轨南朗/翠亨转 K26/K28/218。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=中山市博物馆"><p class="kicker">6 日下午 · 地方史</p><h3>中山市博物馆</h3><p>石岐拱辰路，纪念堂同片。周二至周日 9:00–17:00，周一闭。免费。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://www.airshow.com.cn"><p class="kicker">9 日 · 航空</p><h3>中国航展（室内+室外）</h3><p>9 日单次专业观众证 1000 元，9:00–17:00，单次进出。没有 8 日单日票。城轨到珠海机场站再转接驳。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://www.macaumuseum.gov.mo/"><p class="kicker">10 日早上 · 地方史</p><h3>澳门博物馆</h3><p>9 日看完航展才进澳，当晚不排。大炮台 10:00–18:00，周一闭。成人 MOP 15。赶不上就放弃，邮票馆优先。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=澳门通讯博物馆"><p class="kicker">10 日上午 · 邮票/电讯</p><h3>通讯博物馆</h3><p>邮电局辖下。马交石炮台马路 7 号。澳门第一枚邮票、1910 邮筒。9:00–17:30，免费。巴士 2/18。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://www.museumaritimo.gov.mo/"><p class="kicker">10 日下午 · 航海</p><h3>海事博物馆</h3><p>妈阁庙前地。官方馆，免费。10:00–18:00，周二闭。巴士 1/2/5/10/18。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=珠海爱情邮局"><p class="kicker">7 日傍晚 · 盖戳</p><h3>爱情邮局（盖戳，非博物馆）</h3><p>情侣路。15:30 前回到才去。回晚了改靠 4 日景山。不进歌剧院，日月贝只看外观。</p><span class="link">地图 / 官网</span></a></div>
+    </section>
+    <section id="ports">
+      <p class="kicker">Border</p><h2>口岸</h2>
+      <p class="lead">进澳门只走横琴：5 日往返、9 日看完航展再进。7 日大桥只去香港，不进澳门。11 日机场离澳。</p>
+      <div class="table-wrap"><table><thead><tr><th>口岸</th><th>选择</th><th>时间</th><th>证件</th><th>查验</th><th>到澳门</th></tr></thead><tbody><tr><td>横琴口岸</td><td>首选</td><td>24 小时</td><td>卡式通行证 + 琴澳旅游签注。5 日往返、9 日进澳。10 日人在澳门，不过关。</td><td>合作查验，一次放行</td><td>路氹侧。去威尼斯人近；去皇都再打的士到半岛</td></tr><tr><td>青茂口岸</td><td>不走</td><td>24 小时</td><td>从这里回珠海会使琴澳签注作废</td><td>合作查验</td><td>半岛近，但不能当回路</td></tr><tr><td>拱北 / 关闸</td><td>不走</td><td>06:00–次日 01:00</td><td>回珠海走这里会废签</td><td>传统两边各查一次</td><td>到皇都近，5–10 日不能当回路</td></tr><tr><td>澳门机场</td><td>备选</td><td>按航班</td><td>仅 11 日最后离开</td><td>航空口岸出境</td><td>MF8720 回家</td></tr><tr><td>港珠澳大桥珠海口岸</td><td>备选</td><td>金巴 24 小时</td><td>只用于 7 日往返香港。不进澳门，原路回珠海，琴澳签注还在</td><td>珠海出境 + 香港入境。香港签注，不是琴澳签</td><td>金巴到香港口岸，B6 到东涌。不去澳门</td></tr></tbody></table></div>
+    </section>
+    <section id="services">
+      <p class="kicker">Services</p><h2>邮局、证件、保险</h2>
+      <div class="grid"><a class="card" href="https://maps.google.com/?q=横琴口岸"><p class="kicker">过关 · 5 日往返、9 日进澳</p><h3>横琴口岸</h3><p>内地侧优先城轨横琴站。10 日不过关。从澳门经青茂、拱北、湾仔或大桥回珠海会废签。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=澳门威尼斯人金光会展中心"><p class="kicker">AIE 澳门馆 · 5 日半天</p><h3>澳门威尼斯人金光会展中心</h3><p>轻轨路氹西站。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=城轨明珠站 珠海"><p class="kicker">4、5、6、8、9 日</p><h3>城轨明珠 / 十字门 / 横琴 / 机场</h3><p>12306。7 日不坐城轨。万象汇坐 6/16/55 到明珠。十字门=会展，横琴站=口岸，机场站=航展，南朗/中山=6 日。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=珠海景山索道"><p class="kicker">4 日傍晚</p><h3>景山主题邮局</h3><p>吉大海滨北路，索道山顶。只盖章。不代替 8 日 EMS。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=孙中山故居 中山"><p class="kicker">中山 · 6 日</p><h3>孙中山故里旅游区</h3><p>南朗翠亨。城轨南朗站再公交。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=东涌站 中银香港"><p class="kicker">7 日补签名</p><h3>东涌中银 / 金巴</h3><p>香港一次签注。网约车到珠海口岸，金巴预买或现场买，B6 到东涌站。补完即回，不进城、不进澳门。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=珠海香洲 中国邮政"><p class="kicker">8 日上午 · 香洲</p><h3>中国邮政 EMS（寄烟回杭）</h3><p>5 日那条烟。1 条自用、实名验视。不要京东/顺丰。11183。9 日要看航展，不再当天寄。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=杭州萧山国际机场T3"><p class="kicker">3 日出发</p><h3>萧山 T3 浙里飞 / 贵宾 6 号厅</h3><p>先 B 区 13 号门对面浙里飞走嘉宾安检（券 46026001155812662），再贵宾 6 号厅 B23 对面（券 4602601355111812）。两张二维码柜台出示。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://www.aie-expo.com"><p class="kicker">证件</p><h3>AIE 官网</h3><p>珠海 4 日已登记。确认澳门馆。aie-expo.com</p><span class="link">地图 / 官网</span></a><a class="card" href="https://www.airshow.com.cn"><p class="kicker">证件</p><h3>中国航展</h3><p>9 日单次 1000 元已提交，审批中。通过前别当已入手。官网渠道，不要代办。</p><span class="link">地图 / 官网</span></a><a class="card" href="https://maps.google.com/?q=澳门邮政局 议事亭"><p class="kicker">10 日半岛</p><h3>澳门邮政局</h3><p>议事亭前地。</p><span class="link">地图 / 官网</span></a><article class="card"><p class="kicker">保险 · 12/3–12/11</p><h3>京东安联安行华夏</h3><p>粤港澳计划二，保单 P1100C02607000600350125，¥110。广东、香港、澳门。广东境内生病只报 1000 元/次，意外和港澳医疗按 20 万。救援：境内 950610，境外 +86 527 8090 0000。杭州和飞机靠已有的境内意外险。</p></article></div>
+    </section>
+    <section id="todos">
+      <p class="kicker">Open items</p><h2>待办</h2>
+      <div class="todo"><span>报深合区认定旅行社琴澳团（2 人起），拿到参团短信</span><span class="badge pending">审批中</span></div><div class="todo"><span>杭州出入境办「琴澳旅游」团队签注，覆盖 12/5–12/11</span><span class="badge pending">审批中</span></div><div class="todo"><span>另办「赴港个人旅游」3 个月一次签注（约 ¥15）。与琴澳团签可在同一本通行证上，琴澳签不能进香港</span><span class="badge open">未办</span></div><div class="todo"><span>通行证开通港澳自助通关，7 日两边少排队</span><span class="badge open">未办</span></div><div class="todo"><span>中银香港确认账户已开。App 预约 12/7 约 11:00 东涌分行补签名。带身份证和通行证</span><span class="badge open">未办</span></div><div class="todo"><span>八达通约 HKD 90：只付回程金巴（约 65）和 B6 来回（约 20）。去程金巴用人民币现场付</span><span class="badge open">未办</span></div><div class="todo"><span>AIE 官网确认澳门馆同一登记能进</span><span class="badge open">未办</span></div><div class="todo"><span>AIE 珠海 4 日登记已提交</span><span class="badge locked">已定</span></div><div class="todo"><span>12/9 单次专业观众证已提交，审批中。通过后才算办妥，不要再买 2000 元多次证</span><span class="badge pending">审批中</span></div><div class="todo"><span>8 日上午 EMS 寄走 5 日的烟。9 日要看航展，不能当天寄</span><span class="badge open">未办</span></div><div class="todo"><span>9 日箱子存横琴口岸寄存点，不回香洲。前一晚在寄存鸭或途简单确认能取到 19:30</span><span class="badge open">未办</span></div><div class="todo"><span>珠海博物馆官网预约 12/4 下午场（提前三天 19:00 放票）</span><span class="badge open">未办</span></div><div class="todo"><span>4 日景山索道可在「珠海景山三特索道」或美团买往返。邮局不用另约</span><span class="badge open">未办</span></div><div class="todo"><span>6 日前看广珠城轨周日时刻（珠海 / 明珠 → 南朗或中山）</span><span class="badge open">未办</span></div><div class="todo"><span>致电皇都 +853 2855 2222 问吸烟房</span><span class="badge open">未办</span></div><div class="todo"><span>若两人住皇都，确认 1 成人订单是否加客</span><span class="badge open">未办</span></div><div class="todo"><span>安行华夏粤港澳计划二已生效：P1100C02607000600350125，12/3 00:00–12/11 24:00，¥110。救援 950610 / 境外 +86 527 8090 0000</span><span class="badge locked">已定</span></div><div class="todo"><span>境内意外险已有，不另买。杭州和两段飞机靠那张；这张在广东生病只报 1000 元</span><span class="badge locked">已定</span></div><div class="todo"><span>3 日 10:40 看送机司机；截图嘉宾安检 + 贵宾厅二维码</span><span class="badge open">未办</span></div>
+      <h2 style="margin-top:28px">不要做</h2>
+      <ul class="rules"><li>5 日进澳之后，从澳门经青茂 / 拱北 / 湾仔 / 大桥回珠海（签注作废）。7 日珠海大桥往返香港、不进澳门，不影响</li><li>9 日先进澳门再赶回航展。看完再横琴进澳。8 日也不进澳门</li><li>把琴澳签注当成个人一签多行，不报认定旅行社</li><li>改皇都日期（不可退）</li><li>黄牛代办专业证</li><li>6 日在中山过夜</li><li>11 日再回珠海补签赶飞机</li></ul>
+    </section>
+  </main>
+  <footer>
+    导出于 2026-10-20 · 手记数据更新于 2026-10-07 · 单文件，离线可开
+    <div><a href="https://www.airshow.com.cn">中国航展</a><a href="https://www.aie-expo.com">AIE</a><a href="https://www.zhuhaicec.com">珠海国际会展中心</a></div>
+  </footer>
+  
+
+</body></html>
